@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guinea Pig Ear Notching ID Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--desk:#2e7d7a;--paper:#efe3c4;--card:#fbf4df;--ink:#2d241e;--muted:#6b5a48;--orange:#c4491d;--mustard:#e9b44c;--screen:#1f2a1c;--glow:#b7f27a;--font:'VT323','Courier New',monospace;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--desk:#17292b;--paper:#2c2620;--card:#38302a;--ink:#f3e6c6;--muted:#c4b294;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--desk) radial-gradient(#0002 1px,transparent 1px) 0 0/4px 4px;color:var(--ink);font:19px/1.3 var(--font)}
+main{max-width:980px;margin:28px auto;padding:0 14px}
+main>.panel{background:var(--paper);border:3px solid #1c1612;box-shadow:8px 8px 0 #0006;padding:0 20px 20px}
+.titlebar{margin:0 -20px 16px;padding:8px 14px;border-bottom:3px solid #1c1612;background:repeating-linear-gradient(var(--mustard) 0 4px,#d99a2b 4px 7px);text-align:center}
+h1{display:inline-block;margin:0;padding:0 12px;background:var(--mustard);color:#1c1612;font-size:clamp(26px,5vw,40px);font-weight:400}
+h2{font-size:24px;font-weight:400;margin:0 0 10px}.sub,.small,.hint,.note{color:var(--muted)}.sub{margin:0 0 18px}.hint,.note{font-size:17px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}label{display:block;margin-bottom:4px}
+input{width:100%;padding:9px 11px;font:20px var(--font);background:var(--card);color:var(--ink);border:3px solid;border-color:#1c1612 #a8987a #a8987a #1c1612}
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:18px;align-items:start}
+.diagram-wrap{background:#fbf4df;color:#2d241e;border:3px solid #1c1612;padding:12px}.diagram-wrap .hint{color:#6b5a48}
+svg{display:block;width:100%;height:auto;max-height:510px}
+.ear-label{font:24px var(--font);fill:#2d241e}.pos{cursor:pointer;outline:none}.pos circle{fill:#fbf4df;stroke:#1c1612;stroke-width:3}.pos text{font:20px var(--font);fill:#1c1612;text-anchor:middle;dominant-baseline:middle;pointer-events:none}.pos.selected circle{fill:var(--orange)}.pos.selected text{fill:#fff}.pos:focus-visible circle{stroke:#2e7d7a;stroke-width:6}
+.side{display:grid;gap:14px}.result{background:var(--screen) repeating-linear-gradient(transparent 0 2px,#0004 2px 4px);border:6px ridge #a8987a;padding:14px 16px}
+.result .small{color:var(--glow)}.number{font-size:84px;line-height:1;color:var(--glow);text-shadow:0 0 8px #b7f27a99}
+.side .panel{background:var(--card);border:3px solid #1c1612;padding:14px}
+.positions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chip{border:2px dashed var(--muted);padding:5px 8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}.chip b{font-weight:400}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 4px}
+button{font:21px var(--font);padding:8px 14px;cursor:pointer;background:var(--orange);color:#fff;border:3px solid #1c1612;box-shadow:4px 4px 0 #1c1612}button.secondary{background:var(--mustard);color:#1c1612}button:active{transform:translate(4px,4px);box-shadow:none}
+.printid{display:none}
+select{width:100%;padding:9px;font:20px var(--font);background:var(--card);color:var(--ink);border:3px solid #1c1612}
+.reg{border-top:3px solid #1c1612;margin-top:18px;padding-top:14px}.scroll{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;background:var(--card)}th,td{border:2px solid var(--muted);padding:5px 8px;text-align:left;font-weight:400}td img{width:56px;height:56px;object-fit:cover;display:block}td button{font-size:17px;padding:3px 8px;margin:2px 8px 4px 0}.msg{min-height:1.3em;color:var(--orange)}
+@media(max-width:720px){.layout,.top{grid-template-columns:1fr}}
+#sheet{display:none}
+@media print{@page{size:A4 portrait;margin:12mm}body{background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{display:none}#sheet{display:block}#sheet h1{display:block;background:none;color:#000;padding:0;border-bottom:3px solid #000;font-size:34px;margin-bottom:10px}#info{width:100%;border-collapse:collapse}#info th,#info td{border:2px solid #000;padding:4px 8px;text-align:left;font-weight:400}#info th{width:32%}#diagram svg{width:120mm;margin:8px auto}#pic:not([hidden]){display:block;max-width:100%;max-height:65mm;margin:0 auto;border:2px solid #000}.sign{margin-top:24px}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel">
+  <header class="titlebar"><h1>Guinea Pig Ear Notching ID Generator</h1></header>
+  <p class="sub">Select up to three notch positions on each ear. The guinea pig faces you, so its left ear is on your right.</p>
+  <div class="top">
+    <div><label for="animalId">Internal animal ID</label><input id="animalId" type="text" placeholder="e.g. GP-025"></div>
+    <div><label for="animalName">Animal / group name (optional)</label><input id="animalName" type="text" placeholder="e.g. Guinea pig 25"><div class="actions"><button type="button" id="genBtn">Generate notch ID</button></div></div>
+  </div>
+  <div class="layout">
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 620 470" role="img" aria-label="Front view of a guinea pig head with three selectable notch positions on each ear">
+        <text x="145" y="30" class="ear-label" text-anchor="middle">ANIMAL'S RIGHT</text>
+        <text x="475" y="30" class="ear-label" text-anchor="middle">ANIMAL'S LEFT</text>
+        <!-- ears behind head -->
+        <path d="M190 235 C130 210 85 145 105 75 C119 26 178 49 209 112 C230 155 226 203 218 238Z" fill="#d9b5a6" stroke="#55483f" stroke-width="5"/>
+        <path d="M430 235 C490 210 535 145 515 75 C501 26 442 49 411 112 C390 155 394 203 402 238Z" fill="#d9b5a6" stroke="#55483f" stroke-width="5"/>
+        <path d="M185 204 C143 173 121 124 135 83 C146 53 173 77 192 119 C205 149 207 179 202 211Z" fill="#f0d9cf"/>
+        <path d="M435 204 C477 173 499 124 485 83 C474 53 447 77 428 119 C415 149 413 179 418 211Z" fill="#f0d9cf"/>
+        <!-- head -->
+        <path d="M180 225 C183 142 252 94 310 96 C368 94 437 142 440 225 C445 326 386 407 310 411 C234 407 175 326 180 225Z" fill="#f4eee4" stroke="#55483f" stroke-width="5"/>
+        <!-- forehead / patches -->
+        <path d="M224 133 C250 106 282 102 310 108 C285 144 265 178 246 217 C218 203 207 169 224 133Z" fill="#8c8176" opacity=".9"/>
+        <path d="M396 133 C370 106 338 102 310 108 C335 144 355 178 374 217 C402 203 413 169 396 133Z" fill="#8c8176" opacity=".9"/>
+        <!-- eyes -->
+        <ellipse cx="245" cy="249" rx="12" ry="15" fill="#2c2927"/><ellipse cx="375" cy="249" rx="12" ry="15" fill="#2c2927"/>
+        <circle cx="249" cy="244" r="4" fill="white"/><circle cx="379" cy="244" r="4" fill="white"/>
+        <!-- muzzle -->
+        <ellipse cx="310" cy="315" rx="62" ry="49" fill="#ead7cb" stroke="#55483f" stroke-width="3"/>
+        <path d="M298 298 Q310 287 322 298 Q320 313 310 316 Q300 313 298 298Z" fill="#9d6864"/>
+        <path d="M310 316 Q309 338 292 343 M310 316 Q311 338 328 343" fill="none" stroke="#55483f" stroke-width="3" stroke-linecap="round"/>
+        <path d="M250 315 Q220 304 205 316 M250 329 Q220 329 205 340 M370 315 Q400 304 415 316 M370 329 Q400 329 415 340" fill="none" stroke="#8b8179" stroke-width="2" stroke-linecap="round"/>
+        <!-- clickable positions, aligned along outer ear edges -->
+        <g id="notches"></g>
+      </svg>
+      <p class="hint">Tap a lettered circle to toggle that notch. Red circles indicate selected notch positions. The diagram is schematic; confirm notch placement and welfare procedures with your veterinary / animal-care protocol.</p>
+    </div>
+    <aside class="side">
+      <div class="panel tools"><label for="lookup">Find notches by number (0–63)</label><input id="lookup" type="number" min="0" max="63"></div>
+      <div class="result">
+        <div class="small">GENERATED NOTCH ID</div>
+        <div class="number" id="generated">0</div>
+        <div class="small" id="selectionText">No notches selected</div>
+      </div>
+      <div class="panel">
+        <h2>Notch positions</h2>
+        <div class="positions" id="positionList"></div>
+        <div class="note">Left and right are the animal's own. Left ear: A–C (1, 2, 4). Right ear: D–F (8, 16, 32).</div>
+        <div class="actions">
+          <button type="button" id="clearBtn" class="secondary">Clear notches</button>
+          
+        </div>
+      </div>
+    </aside>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="reg">
+    <h2>Animal record</h2>
+    <div class="top">
+      <div><label for="sex">Sex</label><select id="sex"><option>Unknown</option><option>Female</option><option>Male</option></select></div>
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+      <div><label for="coat">Coat markings</label><input id="coat" type="text"></div>
+      <div><label for="photo">Photo (optional)</label><input id="photo" type="file" accept="image/*"></div>
+    </div>
+    <div class="actions"><button type="button" id="printBtn">Print record / Save as PDF</button></div>
+  </div>
+  <p class="note">Six binary positions provide values from 0 to 63 (64 possible combinations including zero). This prototype records notch positions digitally; it does not recommend performing ear notching without an approved identification and veterinary protocol.</p>
+</section>
+</main>
+<div id="sheet">
+  <h1>Guinea pig identification record</h1>
+  <table id="info"></table>
+  <div id="diagram"></div>
+  <img id="pic" alt="Animal photo" hidden>
+  <p>Left and right are the animal's own. A=1, B=2, C=4 (left ear); D=8, E=16, F=32 (right ear).</p>
+  <p class="sign">Recorded by: ____________________ &nbsp; Checked by: ____________________</p>
+</div>
+<script>
+const defs=[
+ {id:'A',value:1,x:504,y:91},{id:'B',value:2,x:519,y:143},{id:'C',value:4,x:494,y:192},
+ {id:'D',value:8,x:116,y:91},{id:'E',value:16,x:101,y:143},{id:'F',value:32,x:126,y:192}
+];
+const selected=new Set();
+const svgNS='http://www.w3.org/2000/svg';
+const layer=document.getElementById('notches');
+const list=document.getElementById('positionList');
+function toggle(id){selected.has(id)?selected.delete(id):selected.add(id);render();document.querySelector(`[data-id="${id}"]`).focus()}
+function render(){
+ layer.replaceChildren();list.replaceChildren();
+ defs.forEach(d=>{
+  const g=document.createElementNS(svgNS,'g');g.setAttribute('class','pos'+(selected.has(d.id)?' selected':''));
+  g.setAttribute('data-id',d.id);g.setAttribute('transform',`translate(${d.x} ${d.y})`);g.setAttribute('tabindex','0');g.setAttribute('role','button');
+  g.setAttribute('aria-label',`${d.id}, value ${d.value}${selected.has(d.id)?', selected':', not selected'}`);
+  const c=document.createElementNS(svgNS,'circle');c.setAttribute('r','16');
+  const t=document.createElementNS(svgNS,'text');t.setAttribute('y','1');t.textContent=d.id;
+  g.append(c,t);g.addEventListener('click',()=>toggle(d.id));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(d.id)}});
+  layer.append(g);
+  const chip=document.createElement('div');chip.className='chip';
+  chip.innerHTML=`<span>${d.id} <span class="small">(${d.id<='C'?'Left':'Right'})</span></span><b>${selected.has(d.id)?'Selected':'Off'} · ${d.value}</b>`;
+  list.append(chip);
+ });
+ const total=defs.filter(d=>selected.has(d.id)).reduce((s,d)=>s+d.value,0);
+ document.getElementById('generated').textContent=total;
+ document.getElementById('selectionText').textContent=selected.size?`Selected: ${[...selected].sort().join(', ')}`:'No notches selected';
+}
+document.getElementById('clearBtn').addEventListener('click',()=>{selected.clear();render()});
+function printHeader(){const v=k=>document.getElementById(k).value.trim()||'-';document.getElementById('printId').textContent=`Animal ID: ${v('animalId')}  |  Name: ${v('animalName')}`}
+window.addEventListener('beforeprint',printHeader);
+render();
+const $=id=>document.getElementById(id);
+const say=t=>$('msg').textContent=t;
+const code=()=>defs.reduce((t,d)=>t+(selected.has(d.id)?d.value:0),0);
+function setCode(n){selected.clear();defs.forEach(d=>{if(n&d.value)selected.add(d.id)});render()}
+$('genBtn').onclick=()=>{
+ const m=$('animalId').value.match(/(\d+)\s*$/),n=m?Number(m[1]):0;
+ if(n<1||n>63){say('End the animal ID with a number from 1 to 63, e.g. GP-025.');return}
+ setCode(n);say(`Code ${n} generated from the animal ID.`);
+};
+$('lookup').oninput=e=>{
+ if(e.target.value==='')return;
+ const n=Number(e.target.value);
+ if(!Number.isInteger(n)||n<0||n>63){say('Enter a whole number from 0 to 63.');return}
+ setCode(n);say('');
+};
+$('photo').onchange=e=>{
+ const f=e.target.files[0],pic=$('pic');
+ pic.hidden=true;pic.removeAttribute('src');
+ if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{pic.src=r.result;pic.hidden=false};
+ pic.onerror=()=>{pic.hidden=true;say('That photo could not be shown. Try a JPG or PNG.')};
+ r.readAsDataURL(f);
+};
+function buildSheet(){
+ const v=k=>$(k).value.trim()||'-';
+ $('info').replaceChildren(...[['Animal ID',v('animalId')],['Name / group',v('animalName')],['Sex',v('sex')],['Date',v('date')],['Coat markings',v('coat')],['Notch code',code()],['Notches',[...selected].sort().join(', ')||'None']].map(([k,x])=>{
+  const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=k;td.textContent=x;tr.append(th,td);return tr}));
+ const svg=document.querySelector('.diagram-wrap svg').cloneNode(true);
+ svg.querySelector('#notches').removeAttribute('id');
+ $('diagram').replaceChildren(svg);
+}
+window.addEventListener('beforeprint',buildSheet);
+$('printBtn').onclick=()=>{buildSheet();window.print()};
+</script>
+</body>
+</html>
