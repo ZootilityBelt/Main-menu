@@ -4,12 +4,11 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QBA Scoring Tool (0–10)</title>
+    <title>QBA Scoring Tool (1.0–10.0)</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-
 
     <div class="language-toggle">
         <button class="lang-btn active" onclick="setLanguage('en')" id="lang-en" title="English">
@@ -21,85 +20,244 @@
     </div>
 
     <div class="container">
-        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px;">
-            <h1 style="margin: 0;">
-                <img src="../qba.png" alt="QBA ICon"
-                    style="height: 50px; width: 50px; vertical-align: middle; margin-right: 10px; border-radius: 15px;">
+        <div class="header-row">
+            <h1>
+                <img src="../qba.png" alt="QBA Icon" class="header-icon">
                 <span id="main-title">Qualitative Behaviour Assessment</span>
             </h1>
-            <button class="info-button" onclick="showQBAInfo()" title="What is QBA?"
-                style="border-radius: 50%; width: 36px; height: 36px; padding: 0; justify-content: center; margin: 0;">
-                💡
-            </button>
+            <button class="info-button" onclick="showQBAInfo()" title="What is QBA?">💡</button>
         </div>
 
-        <!-- Metadata -->
-        <div class="meta-grid">
-            <div class="field-group">
-                <label>Observer</label>
-                <input id="observer" type="text" placeholder="Enter observer name" />
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs" role="tablist">
+            <button type="button" class="nav-tab active" id="nav-tab-assessment" onclick="switchTab('assessment')">📋 Assessment & Dashboard</button>
+            <button type="button" class="nav-tab" id="nav-tab-history" onclick="switchTab('history')">📈 History & Data</button>
+            <button type="button" class="nav-tab" id="nav-tab-calibration" onclick="switchTab('calibration')">🎯 Assessor Calibration</button>
+        </div>
+
+        <!-- TAB 1: ASSESSMENT & RESULTS DASHBOARD -->
+        <div id="tab-assessment" class="tab-panel active">
+            <!-- Editing Record Banner -->
+            <div id="editingBanner" class="editing-banner" style="display: none;"></div>
+
+            <!-- Observation Protocol Instruction -->
+            <div class="protocol-banner" id="protocolBanner">
+                <strong id="protocolBannerTitle">Observation Protocol:</strong>
+                <span id="protocolBannerText">
+                    Assess the animal's overall demeanour and expressive quality during the defined observation period, not the frequency of individual behaviours. Consider posture, movement quality, facial expression, and interaction with the environment.
+                </span>
             </div>
-            <div class="field-group">
-                <label>Species</label>
-                <input id="species" type="text" placeholder="e.g., Lion, Elephant" />
+
+            <!-- Observation Metadata -->
+            <div class="meta-grid">
+                <div class="field-group">
+                    <label for="observer" id="lbl-observer">Observer Name *</label>
+                    <input id="observer" type="text" placeholder="Enter observer name" />
+                </div>
+                <div class="field-group">
+                    <label for="obsDate" id="lbl-obsDate">Observation Date *</label>
+                    <input id="obsDate" type="date" />
+                </div>
+                <div class="field-group">
+                    <label for="obsStartTime" id="lbl-obsStartTime">Start Time *</label>
+                    <input id="obsStartTime" type="time" />
+                </div>
+                <div class="field-group">
+                    <label for="duration" id="lbl-duration">Duration (minutes) *</label>
+                    <input id="duration" type="number" min="0.5" step="0.5" placeholder="e.g., 2.5" />
+                    <div id="durationSuggestion" class="field-hint">Suggested: 2–5 minutes (adjustable by assessor)</div>
+                </div>
+                <div class="field-group">
+                    <label for="species" id="lbl-species">Species *</label>
+                    <input id="species" type="text" placeholder="e.g., Panthera leo" />
+                </div>
+                <div class="field-group">
+                    <label for="commonName" id="lbl-commonName">Common Name</label>
+                    <input id="commonName" type="text" placeholder="e.g., African Lion" />
+                </div>
+                <div class="field-group">
+                    <label for="animalId" id="lbl-animalId">Individual ID / Group ID *</label>
+                    <input id="animalId" type="text" placeholder="e.g., L-001" />
+                </div>
+                <div class="field-group">
+                    <label for="enclosure" id="lbl-enclosure">Enclosure / Location</label>
+                    <input id="enclosure" type="text" placeholder="e.g., Savanna Exhibit B" />
+                </div>
+                <div class="field-group">
+                    <label for="context" id="lbl-context">Observation Context</label>
+                    <select id="context">
+                        <option value="Baseline">Baseline</option>
+                        <option value="Pre-Enrichment">Pre-Enrichment</option>
+                        <option value="Post-Enrichment">Post-Enrichment</option>
+                        <option value="Feeding">Feeding</option>
+                        <option value="Enrichment">Enrichment</option>
+                        <option value="Visitor Presence">Visitor Presence</option>
+                        <option value="Training">Training</option>
+                        <option value="Veterinary">Veterinary / Husbandry</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="envConditions" id="lbl-envConditions">Environmental Conditions (optional)</label>
+                    <input id="envConditions" type="text" placeholder="e.g., Sunny, 26°C, quiet crowd" />
+                </div>
             </div>
-            <div class="field-group">
-                <label>Individual / Group ID</label>
-                <input id="animalId" type="text" placeholder="e.g., L-001" />
+
+            <!-- Descriptors Header & Operational Anchors -->
+            <div class="descriptors-header-bar">
+                <div>
+                    <h2 id="indicatorsTitle">QBA Descriptors</h2>
+                    <p class="subtitle" id="scaleSubtitle">
+                        Scoring scale: <strong>1.0</strong> (Very weak) to <strong>10.0</strong> (Very strong), 0.1 increments. Leave blank until scored.
+                    </p>
+                </div>
+                <button class="btn-outline-sm" onclick="reshuffleDescriptors()" id="reshuffleBtn" type="button">🔀 Reshuffle Order</button>
             </div>
-            <div class="field-group">
-                <label>Observation Period</label>
-                <input id="period" type="text" placeholder="e.g., Morning, 09:00" />
+
+            <!-- Operational Scoring Anchors -->
+            <details class="anchors-card">
+                <summary id="anchorsTitle">Operational Scoring Anchors (1.0 – 10.0)</summary>
+                <div class="anchors-grid" id="anchorsGrid"></div>
+                <p class="anchors-note" id="anchorsNote">
+                    These are application-specific operational anchors, not universal QBA standards. QBA scores represent the intensity of an expressive quality, not the frequency of a behaviour.
+                </p>
+            </details>
+
+            <!-- Assessment Progress Indicator -->
+            <div class="progress-panel" id="progressPanel">
+                <div class="progress-top">
+                    <span id="progressLabel">Assessment Progress</span>
+                    <span id="progressCount">0 / 20 descriptors scored (0%)</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                </div>
+                <div class="draft-status" id="draftStatus"></div>
             </div>
-            <div class="field-group">
-                <label>Observation Duration (minutes)</label>
-                <div id="durationSuggestion" style="font-size: 0.75rem; color: #6b7280; margin-bottom: 4px;">Recommendation: 2 minutes</div>
-                <input id="duration" type="number" min="1" placeholder="e.g., 2" />
+
+            <!-- Descriptors List -->
+            <div id="descriptors"></div>
+
+            <div class="field-group" style="margin-top: 24px;">
+                <label for="notes" id="lbl-notes">Additional Notes (optional)</label>
+                <textarea id="notes" rows="4" placeholder="Add any additional observations, social context, or environmental notes..."></textarea>
             </div>
-            <div class="field-group">
-                <label>Context</label>
-                <select id="context">
-                    <option value="Baseline">Baseline</option>
-                    <option value="Feeding">Feeding</option>
-                    <option value="Enrichment">Enrichment</option>
-                    <option value="Visitor Presence">Visitor Presence</option>
-                    <option value="Training">Training</option>
-                    <option value="Veterinary">Veterinary</option>
+
+            <div class="actions">
+                <button class="btn-secondary" onclick="saveDraft()" id="saveDraftBtn" type="button">💾 Save Draft</button>
+                <button class="btn-secondary" onclick="resetForm()" id="resetBtn" type="button">New / Reset Form</button>
+                <button class="btn-primary" onclick="submitQBA()" id="submitBtn" type="button">Complete & Save Assessment</button>
+            </div>
+
+            <!-- Automatic Results & Visualization Dashboard -->
+            <div id="capture-area" class="dashboard-capture" style="display: none;">
+                <div class="summary" id="summary"></div>
+                <div class="results" id="results"></div>
+            </div>
+        </div>
+
+        <!-- TAB 2: ASSESSMENT HISTORY, DATA MANAGEMENT & COMPARISON -->
+        <div id="tab-history" class="tab-panel" style="display: none;">
+            <div class="history-header">
+                <div>
+                    <h2 id="historyTitle">Assessment History & Data Management</h2>
+                    <p class="field-hint" id="storageNotice">
+                        Records are stored locally in your browser (IndexedDB). Browser-local storage is not automatically synchronized between devices—export JSON backups regularly.
+                    </p>
+                </div>
+                <div class="data-actions-bar">
+                    <button type="button" class="btn-outline-sm" onclick="handleExportFilteredCSV()" id="btnExportAllCsv">📊 Export Filtered CSV</button>
+                    <button type="button" class="btn-outline-sm" onclick="handleExportJSONBackup()" id="btnBackupJson">⬇️ JSON Backup</button>
+                    <label class="btn-outline-sm" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px; margin:0;" id="lblRestoreJson">
+                        ⬆️ Restore JSON
+                        <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none;" onchange="handleImportJSONBackup(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Search & Filter Controls -->
+            <div class="history-filters">
+                <input type="text" id="filterSpecies" placeholder="Filter by species..." oninput="renderHistoryTab()">
+                <input type="text" id="filterAnimalId" placeholder="Filter by Individual ID..." oninput="renderHistoryTab()">
+                <input type="date" id="filterDate" onchange="renderHistoryTab()" title="Filter by date">
+                <input type="text" id="filterObserver" placeholder="Filter by observer..." oninput="renderHistoryTab()">
+                <select id="filterStatus" onchange="renderHistoryTab()">
+                    <option value="all">All Statuses</option>
+                    <option value="completed">Completed Only</option>
+                    <option value="draft">Drafts Only</option>
                 </select>
+                <button type="button" class="btn-outline-sm" onclick="clearHistoryFilters()" id="clearFiltersBtn">Clear Filters</button>
+            </div>
+
+            <!-- Comparison Presets -->
+            <div class="compare-toolbar">
+                <span class="compare-label" id="compareToolbarLabel">Compare:</span>
+                <button type="button" class="btn-outline-sm" onclick="compareSelectedSessions()" id="btnCompareSelected">Selected Sessions</button>
+                <button type="button" class="btn-outline-sm" onclick="compareByPreset('enrichment')" id="btnCompareEnrichment">Pre vs Post Enrichment</button>
+                <button type="button" class="btn-outline-sm" onclick="compareByPreset('timeofday')" id="btnCompareTime">Morning vs Afternoon</button>
+                <button type="button" class="btn-outline-sm" onclick="compareByPreset('husbandry')" id="btnCompareHusbandry">Husbandry Conditions</button>
+                <button type="button" class="btn-outline-sm" onclick="compareByPreset('periods')" id="btnComparePeriods">Observation Periods</button>
+            </div>
+
+            <!-- Saved Assessments List -->
+            <div id="historyList" class="history-list"></div>
+
+            <!-- Session Comparison Output -->
+            <div id="comparisonOutput" class="comparison-panel" style="display: none;"></div>
+
+            <!-- Historical Line Chart -->
+            <div class="chart-card" style="margin-top: 20px;">
+                <h4 id="trendTitle">Historical Descriptor Changes Over Time</h4>
+                <div class="trend-controls" id="trendDescriptorSelector"></div>
+                <canvas id="historyTrendCanvas"></canvas>
             </div>
         </div>
 
-        <h2 style="margin-top: 32px; margin-bottom: 8px; color: #1a1a2e; font-size: 1.3rem; font-weight: 700;">QBA
-            Indicators</h2>
-        <p class="subtitle" style="text-align: left; margin-bottom: 24px; margin-top: 0;">Scoring scale: <strong>0
-                (Absent)</strong> to <strong>10 (Strongly expressed)</strong></p>
+        <!-- TAB 3: ASSESSOR CALIBRATION MODULE -->
+        <div id="tab-calibration" class="tab-panel" style="display: none;">
+            <h2 id="calibrationTitle">Assessor Calibration & Reliability Preparation</h2>
+            <div class="protocol-banner" id="calibrationIntro">
+                Allow multiple keepers or welfare assessors to independently score the same standardized observation video or live session. Descriptive agreement metrics (mean, standard deviation, range) are shown for calibration discussion only and do not represent statistically validated inter-observer reliability (e.g., ICC or Kendall's W).
+            </div>
 
+            <div class="meta-grid" style="margin-bottom: 18px;">
+                <div class="field-group">
+                    <label for="calMaterialRef" id="lbl-calMaterial">Standardized Video / Session Reference *</label>
+                    <input id="calMaterialRef" type="text" placeholder="e.g., Video-Clip-Lion-04" />
+                </div>
+                <div class="field-group">
+                    <label for="calSpecies" id="lbl-calSpecies">Species *</label>
+                    <input id="calSpecies" type="text" placeholder="e.g., Panthera leo" />
+                </div>
+                <div class="field-group">
+                    <label for="calAnimalId" id="lbl-calAnimalId">Individual / Group ID *</label>
+                    <input id="calAnimalId" type="text" placeholder="e.g., L-001" />
+                </div>
+                <div class="field-group" style="justify-content: flex-end;">
+                    <button type="button" class="btn-primary" style="padding: 12px 18px;" onclick="createCalibrationSession()" id="btnCreateCalSession">Create Calibration Session</button>
+                </div>
+            </div>
 
-        <!-- Descriptors -->
-        <div id="descriptors"></div>
-
-        <div class="field-group">
-            <label>Observer Notes (optional)</label>
-            <textarea id="notes" rows="4" placeholder="Add any additional observations or context..."></textarea>
+            <div id="calibrationWorkspace"></div>
         </div>
 
-        <div class="actions">
-            <button class="btn-secondary" onclick="resetForm()">Reset Form</button>
-            <button class="btn-primary" onclick="submitQBA()">Submit QBA Score</button>
-        </div>
-
-        <div id="capture-area" style="background: #f8fafc; padding: 20px; border-radius: 12px;">
-            <div class="summary" id="summary"></div>
-            <div class="results" id="results"></div>
-        </div>
-
-        <div class="note">
-            ℹ️ QBA scores reflect overall behavioural expression, not specific behaviours. Consider the animal's body
-            language, movement quality, and overall demeanor.
+        <!-- Scientific Disclaimer -->
+        <div class="note" id="scientificDisclaimer">
+            <strong>Scientific Note:</strong> Qualitative Behaviour Assessment evaluates the overall expressive quality and demeanour of an animal during a defined observation period. Scores represent the intensity of individual expressive descriptors and should be interpreted alongside other animal welfare indicators. QBA is not a standalone diagnostic tool or a complete measurement of animal welfare.
         </div>
     </div>
 
-    <!-- QBA Info Modal (placed outside container to avoid backdrop-filter stacking context issues) -->
+    <!-- Descriptor Info & Category Modal -->
+    <div id="descriptorModal" class="modal">
+        <div class="modal-content descriptor-modal-content">
+            <div class="modal-header">
+                <h2 id="descModalTitle">Descriptor Information</h2>
+                <button class="close-modal" onclick="closeDescriptorModal()">✕</button>
+            </div>
+            <div id="descModalBody"></div>
+        </div>
+    </div>
+
+    <!-- QBA Info Modal -->
     <div id="qbaModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -107,45 +265,24 @@
                 <button class="close-modal" onclick="closeQBAInfo()">✕</button>
             </div>
             <div id="modalBody">
-                <p id="qbaIntro">
-                    Qualitative Behaviour Assessment (QBA) is a welfare assessment method that evaluates how an
-                    animal behaves, focusing on its overall behavioural expression (e.g. relaxed, tense, curious,
-                    fearful), rather than counting specific behaviours. It integrates posture, movement,
-                    responsiveness, and interaction to provide insight into the animal's affective (emotional) state
-                    as perceived by trained observers.
-                </p>
-
-                <h3 id="qbaImportanceTitle">Why is QBA Important in the Five Domains Model?</h3>
-                <p id="qbaImportance">
-                    The Five Domains model links physical conditions (Nutrition, Environment, Health, Behaviour) to
-                    the animal's Mental State (Domain 5). QBA is particularly valuable because it directly informs
-                    this mental/affective domain, capturing both positive and negative experiences that may not be
-                    detected by physical or quantitative measures alone.
-                </p>
-
-                <h3 id="qbaHowTitle">How Does QBA Work?</h3>
+                <p id="qbaIntro"></p>
+                <h3 id="qbaImportanceTitle"></h3>
+                <p id="qbaImportance"></p>
+                <h3 id="qbaHowTitle"></h3>
                 <ol id="qbaHowList">
-                    <li id="qbaStep1">An observer watches an animal or group for a defined period.</li>
-                    <li id="qbaStep2">After observation, the observer scores standardized descriptive terms (e.g.
-                        0–10 scale) based on how strongly each quality is expressed.</li>
-                    <li id="qbaStep3">The resulting profile is used to compare welfare across time, individuals, or
-                        management conditions.</li>
+                    <li id="qbaStep1"></li>
+                    <li id="qbaStep2"></li>
+                    <li id="qbaStep3"></li>
                 </ol>
-                <p id="qbaEffective">
-                    QBA is most effective when used alongside quantitative behavioural and health indicators,
-                    providing a more holistic welfare assessment.
-                </p>
-
-                <div class="summary-box" id="qbaSummary">
-                    <strong>One-sentence summary:</strong> QBA is a structured method for assessing animal emotional
-                    expression and is a key tool for evaluating the mental state domain within the Five Domains
-                    animal welfare framework.
-                </div>
+                <div class="summary-box" id="qbaSummary"></div>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="data.js"></script>
+    <script src="charts.js"></script>
+    <script src="storage.js"></script>
     <script src="script.js"></script>
 </body>
 
